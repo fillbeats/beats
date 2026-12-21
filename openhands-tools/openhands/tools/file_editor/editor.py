@@ -142,6 +142,9 @@ class FileEditor:
         elif command == "create":
             if file_text is None:
                 raise EditorToolParameterMissingError(command, "file_text")
+            # Creating lib/new.ts in a repository without lib/ must work like
+            # any editor: make the missing parent directories first.
+            _path.parent.mkdir(parents=True, exist_ok=True)
             self.write_file(_path, file_text)
             self._history_manager.add_history(_path, file_text)
             return FileEditorObservation.from_text(

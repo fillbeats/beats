@@ -1008,3 +1008,11 @@ def test_str_replace_preserves_crlf_line_endings(tmp_path):
     FileEditor()(command="str_replace", path=str(path), old_str="two", new_str="TWO")
 
     assert path.read_bytes() == b"one\r\nTWO\r\nthree\r\n"
+
+
+def test_create_makes_missing_parent_directories(editor):
+    editor, path = editor
+    new_file = path.parent / "lib" / "nested" / "calculator.ts"
+    result = editor(command="create", path=str(new_file), file_text="export {}\n")
+    assert new_file.read_text() == "export {}\n"
+    assert "File created successfully" in result.text
